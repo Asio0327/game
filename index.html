@@ -1,0 +1,710 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TU Berlin 生产技术学生的一天</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f5f7fb;
+      --ink: #1b2430;
+      --muted: #657086;
+      --line: #dfe5ef;
+      --brand: #c50f3c;
+      --brand-dark: #9f0e35;
+      --panel: #ffffff;
+      --good: #16845b;
+      --warn: #b7791f;
+      --bad: #b42318;
+      --shadow: 0 16px 40px rgba(29, 38, 55, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(197, 15, 60, 0.14), transparent 34rem),
+        linear-gradient(180deg, #fbfcff 0%, var(--bg) 100%);
+      color: var(--ink);
+    }
+
+    .app {
+      width: min(100%, 520px);
+      min-height: 100vh;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      padding: 14px;
+      gap: 12px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 2px 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      background: var(--brand);
+      color: #fff;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      box-shadow: 0 10px 24px rgba(197, 15, 60, 0.25);
+      flex: 0 0 auto;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 18px;
+      line-height: 1.15;
+    }
+
+    .subtitle {
+      margin-top: 3px;
+      color: var(--muted);
+      font-size: 12px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .reset {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-weight: 700;
+      cursor: pointer;
+      flex: 0 0 auto;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .stat {
+      background: rgba(255, 255, 255, 0.82);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 9px 7px;
+      min-width: 0;
+    }
+
+    .stat span {
+      display: block;
+      color: var(--muted);
+      font-size: 11px;
+      margin-bottom: 4px;
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 15px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    main {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .scene-art {
+      min-height: 168px;
+      padding: 18px;
+      color: #fff;
+      background:
+        linear-gradient(135deg, rgba(18, 31, 51, 0.84), rgba(197, 15, 60, 0.68)),
+        var(--scene, linear-gradient(135deg, #39465f, #c50f3c));
+      display: flex;
+      align-items: end;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .scene-art::before,
+    .scene-art::after {
+      content: "";
+      position: absolute;
+      border: 2px solid rgba(255, 255, 255, 0.26);
+      transform: rotate(-10deg);
+    }
+
+    .scene-art::before {
+      width: 150px;
+      height: 92px;
+      border-radius: 8px;
+      right: -32px;
+      top: 22px;
+    }
+
+    .scene-art::after {
+      width: 86px;
+      height: 86px;
+      border-radius: 50%;
+      right: 72px;
+      top: 48px;
+    }
+
+    .scene-label {
+      position: relative;
+      z-index: 1;
+    }
+
+    .chapter {
+      display: inline-flex;
+      align-items: center;
+      min-height: 26px;
+      padding: 5px 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      font-size: 12px;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 25px;
+      line-height: 1.2;
+      max-width: 13em;
+    }
+
+    .content {
+      padding: 17px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      flex: 1;
+    }
+
+    .story {
+      font-size: 16px;
+      line-height: 1.72;
+      margin: 0;
+      white-space: pre-line;
+    }
+
+    .choices {
+      display: grid;
+      gap: 10px;
+      margin-top: auto;
+    }
+
+    .choice {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--ink);
+      text-align: left;
+      padding: 13px 14px;
+      font-size: 15px;
+      line-height: 1.35;
+      font-weight: 750;
+      cursor: pointer;
+      transition: transform 120ms ease, border-color 120ms ease, background 120ms ease;
+    }
+
+    .choice:active {
+      transform: scale(0.99);
+      background: #f8fafc;
+    }
+
+    .choice small {
+      display: block;
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .log {
+      border-top: 1px solid var(--line);
+      padding: 12px 17px 15px;
+      background: #fafcff;
+    }
+
+    .log-title {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .log-list {
+      margin: 0;
+      padding-left: 18px;
+      color: #3e4a5f;
+      font-size: 13px;
+      line-height: 1.55;
+      max-height: 74px;
+      overflow: auto;
+    }
+
+    .ending {
+      border: 1px solid rgba(22, 132, 91, 0.28);
+      background: rgba(22, 132, 91, 0.08);
+      color: var(--good);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-weight: 800;
+    }
+
+    @media (max-width: 380px) {
+      .app {
+        padding: 10px;
+      }
+
+      .stats {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .scene-art {
+        min-height: 142px;
+      }
+
+      h2 {
+        font-size: 22px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <div class="logo">TU</div>
+        <div>
+          <h1>生产技术学生的一天</h1>
+          <div class="subtitle">柏林工业大学 · 文字冒险小游戏</div>
+        </div>
+      </div>
+      <button class="reset" type="button" id="resetBtn">重开</button>
+    </header>
+
+    <section class="stats" aria-label="角色状态">
+      <div class="stat"><span>时间</span><strong id="timeStat">07:10</strong></div>
+      <div class="stat"><span>精力</span><strong id="energyStat">80</strong></div>
+      <div class="stat"><span>知识</span><strong id="knowledgeStat">20</strong></div>
+      <div class="stat"><span>社交</span><strong id="socialStat">15</strong></div>
+    </section>
+
+    <main>
+      <section class="scene-art" id="sceneArt">
+        <div class="scene-label">
+          <div class="chapter" id="chapter">第 1 关</div>
+          <h2 id="title">闹钟与咖啡机</h2>
+        </div>
+      </section>
+
+      <section class="content">
+        <p class="story" id="story"></p>
+        <div class="ending" id="ending" hidden></div>
+        <div class="choices" id="choices"></div>
+      </section>
+
+      <aside class="log" aria-label="冒险记录">
+        <div class="log-title">今日记录</div>
+        <ol class="log-list" id="logList"></ol>
+      </aside>
+    </main>
+  </div>
+
+  <script>
+    const scenes = {
+      dorm: {
+        chapter: "第 1 关",
+        title: "闹钟与咖啡机",
+        time: "07:10",
+        scene: "linear-gradient(135deg, #5d718f, #c50f3c)",
+        text: "你是柏林工业大学生产技术专业的一名学生。\n今天从一声极其没有同情心的闹钟开始：9:00 有制造工艺课，下午还有实验室小组汇报。桌上躺着半页没写完的德语笔记，厨房里咖啡机发出像老旧 CNC 一样的声音。",
+        choices: [
+          {
+            text: "立刻起床，冲向咖啡机",
+            detail: "稳定开局，但牺牲一点睡眠。",
+            next: "bahn",
+            effects: { energy: -5, knowledge: 3 },
+            log: "你用咖啡把系统启动到了可运行状态。"
+          },
+          {
+            text: "再睡 18 分钟，赌 BVG 会配合",
+            detail: "高风险高回报，主要是高风险。",
+            next: "late",
+            effects: { energy: 10, knowledge: -2 },
+            log: "你获得了短暂幸福，也获得了迟到风险。"
+          },
+          {
+            text: "边吃面包边补德语术语",
+            detail: "把早餐变成生产流程优化。",
+            next: "bahn",
+            effects: { energy: 2, knowledge: 7 },
+            log: "你记住了 Spanen、Gießen 和 Umformen。"
+          }
+        ]
+      },
+      late: {
+        chapter: "第 2 关",
+        title: "迟到边缘",
+        time: "08:28",
+        scene: "linear-gradient(135deg, #4d5568, #d25f2f)",
+        text: "你冲到楼下，发现自行车链条像课程注册系统一样突然失去理智。手机显示：如果现在出发，理论上能准点；如果红灯多一个，就会在教授讲到重点时推门而入。",
+        choices: [
+          {
+            text: "修链条，骑车狂奔",
+            detail: "工程学生不能输给一个链条。",
+            next: "lecture",
+            effects: { energy: -12, knowledge: 4 },
+            log: "你徒手修好了链条，像完成一次小型维护。"
+          },
+          {
+            text: "坐 U-Bahn，并复习讲义",
+            detail: "速度一般，但脑子在路上预热。",
+            next: "lecture",
+            effects: { energy: -3, knowledge: 8 },
+            log: "你在车厢里把切削力公式看顺了。"
+          }
+        ]
+      },
+      bahn: {
+        chapter: "第 2 关",
+        title: "通勤支线",
+        time: "08:05",
+        scene: "linear-gradient(135deg, #315d78, #8d9c2f)",
+        text: "公交站旁飘着刚出炉面包的香味。你看见同组同学也在等车，他正在对着手机皱眉：下午汇报的仿真图似乎导出错了。你还有二十分钟可以自由支配。",
+        choices: [
+          {
+            text: "帮同学一起排查仿真图",
+            detail: "社交上升，可能发现关键 bug。",
+            next: "lecture",
+            effects: { social: 12, knowledge: 5, energy: -4 },
+            log: "你发现坐标轴单位错了，拯救了半个小组。"
+          },
+          {
+            text: "戴上耳机，专心预习",
+            detail: "知识上升，社交保持安静。",
+            next: "lecture",
+            effects: { knowledge: 10, energy: -2 },
+            log: "你把材料去除率的推导补齐了。"
+          },
+          {
+            text: "买一份 Franzbrötchen",
+            detail: "快乐也是一种生产资料。",
+            next: "lecture",
+            effects: { energy: 9, social: 2 },
+            log: "甜度短暂解决了一切人生问题。"
+          }
+        ]
+      },
+      lecture: {
+        chapter: "第 3 关",
+        title: "制造工艺课",
+        time: "09:00",
+        scene: "linear-gradient(135deg, #263b58, #c50f3c)",
+        text: "教室里投影亮起：车削、铣削、增材制造、工艺链。教授突然抛出问题：为什么同样的材料，换一个切削参数，表面质量会差这么多？全班安静得像刚关机的机床。",
+        choices: [
+          {
+            text: "举手回答：热、力、振动都在搞事情",
+            detail: "自信发言，知识和社交都有机会涨。",
+            next: "mensa",
+            effects: { knowledge: 8, social: 7, energy: -6 },
+            log: "教授点头，你的同学投来“可以啊”的眼神。"
+          },
+          {
+            text: "快速翻笔记，写出严谨答案",
+            detail: "低调但稳。",
+            next: "mensa",
+            effects: { knowledge: 12, energy: -4 },
+            log: "你把粗糙度、刀具磨损和颤振连成了一条逻辑链。"
+          },
+          {
+            text: "把问题画成流程图",
+            detail: "生产技术人的本能启动。",
+            next: "mensa",
+            effects: { knowledge: 9, social: 4 },
+            log: "一张流程图让复杂问题突然像样了。"
+          }
+        ]
+      },
+      mensa: {
+        chapter: "第 4 关",
+        title: "Mensa 抉择",
+        time: "12:20",
+        scene: "linear-gradient(135deg, #536878, #c86b2d)",
+        text: "午饭时间，Mensa 队伍一路排到门口。你下午 14:00 要进实验室，13:15 小组还要最后对一遍汇报。摆在你面前的是一个经典优化问题：吃饱、准时、保持人性，最多只能同时满足两个。",
+        choices: [
+          {
+            text: "排队吃热餐，恢复精力",
+            detail: "慢，但像个人。",
+            next: "group",
+            effects: { energy: 16, social: 3 },
+            log: "你吃到了热餐，世界重新有了秩序。"
+          },
+          {
+            text: "买三明治，去图书馆改 PPT",
+            detail: "效率路线。",
+            next: "group",
+            effects: { energy: 5, knowledge: 8 },
+            log: "你把 PPT 从“能看”改到了“像真的”。"
+          },
+          {
+            text: "和同学拼桌，顺便套情报",
+            detail: "有机会得到实验室提示。",
+            next: "group",
+            effects: { social: 12, knowledge: 4, energy: 5 },
+            log: "你听说今天的 3D 打印机喷嘴有点任性。"
+          }
+        ]
+      },
+      group: {
+        chapter: "第 5 关",
+        title: "小组同步危机",
+        time: "13:15",
+        scene: "linear-gradient(135deg, #39465f, #4d8c6f)",
+        text: "小组会议开始。A 同学坚持用复杂模型，B 同学觉得应该讲清楚工艺流程，C 同学只关心最后一页有没有结论。时间像砂轮一样飞快磨损。",
+        choices: [
+          {
+            text: "做协调者：先流程，后模型，最后结论",
+            detail: "需要社交，但能稳住全队。",
+            next: "lab",
+            effects: { social: 10, knowledge: 5, energy: -7 },
+            log: "你把混乱会议压成了 8 分钟可讲清的结构。"
+          },
+          {
+            text: "专攻技术页，把数据讲漂亮",
+            detail: "技术路线，汇报更硬。",
+            next: "lab",
+            effects: { knowledge: 13, energy: -8 },
+            log: "你的图表终于不再像凌晨三点赶出来的。"
+          },
+          {
+            text: "先问评分标准，再反推内容",
+            detail: "务实路线。",
+            next: "lab",
+            effects: { knowledge: 7, social: 7 },
+            log: "你们决定把“可制造性”和“误差来源”放到核心。"
+          }
+        ]
+      },
+      lab: {
+        chapter: "第 6 关",
+        title: "实验室 Boss 战",
+        time: "14:00",
+        scene: "linear-gradient(135deg, #1e293b, #76833f)",
+        text: "实验室里，金属粉末、传感器、样件和一台情绪复杂的 3D 打印机排成阵列。助教宣布：你们要完成一次参数调整，并解释为什么这样设置。机器屏幕闪了一下，喷嘴温度异常。",
+        choices: [
+          {
+            text: "检查材料批次和温度曲线",
+            detail: "走系统排查。",
+            next: "presentation",
+            effects: { knowledge: 12, energy: -8 },
+            log: "你发现预热阶段波动过大，参数调整有了依据。"
+          },
+          {
+            text: "请教助教，再快速验证",
+            detail: "善用资源不是作弊。",
+            next: "presentation",
+            effects: { social: 8, knowledge: 8, energy: -5 },
+            log: "助教给了提示，你用实验把它变成自己的结论。"
+          },
+          {
+            text: "大胆调参，直接开跑",
+            detail: "刺激，但有翻车概率。",
+            next: "presentation",
+            effects: { knowledge: 5, energy: -12, risk: 1 },
+            log: "机器开始运行，全组同步进入屏息模式。"
+          }
+        ]
+      },
+      presentation: {
+        chapter: "第 7 关",
+        title: "汇报时刻",
+        time: "16:30",
+        scene: "linear-gradient(135deg, #28364d, #c50f3c)",
+        text: "你站在屏幕旁。老师、助教和同学都看着你们。PPT 第一页出现，标题很正经，但你知道背后藏着早起、通勤、Mensa、争论和那台脾气不稳定的机器。",
+        choices: [
+          {
+            text: "用清晰工艺链讲完整故事",
+            detail: "稳健结尾。",
+            next: "ending",
+            effects: { knowledge: 8, social: 4, energy: -6 },
+            log: "你的汇报像一条顺畅的生产线。"
+          },
+          {
+            text: "重点解释实验异常和改进方案",
+            detail: "高级感路线。",
+            next: "ending",
+            effects: { knowledge: 12, energy: -7 },
+            log: "你把事故讲成了工程判断力。"
+          },
+          {
+            text: "让每个组员讲最擅长的部分",
+            detail: "团队路线。",
+            next: "ending",
+            effects: { social: 12, knowledge: 5, energy: -5 },
+            log: "团队配合顺了，老师的问题也接住了。"
+          }
+        ]
+      },
+      ending: {
+        chapter: "结局",
+        title: "夜晚的 Ernst-Reuter-Platz",
+        time: "19:10",
+        scene: "linear-gradient(135deg, #172033, #5b6f9d)",
+        text: "夕阳从校园楼群之间落下，你背着包走出实验室。今天没有完美，但足够真实：一点技术，一点协作，一点临场发挥，还有很多咖啡。",
+        choices: []
+      }
+    };
+
+    const state = {
+      scene: "dorm",
+      energy: 80,
+      knowledge: 20,
+      social: 15,
+      risk: 0,
+      log: []
+    };
+
+    const els = {
+      chapter: document.getElementById("chapter"),
+      title: document.getElementById("title"),
+      story: document.getElementById("story"),
+      choices: document.getElementById("choices"),
+      sceneArt: document.getElementById("sceneArt"),
+      ending: document.getElementById("ending"),
+      logList: document.getElementById("logList"),
+      timeStat: document.getElementById("timeStat"),
+      energyStat: document.getElementById("energyStat"),
+      knowledgeStat: document.getElementById("knowledgeStat"),
+      socialStat: document.getElementById("socialStat"),
+      resetBtn: document.getElementById("resetBtn")
+    };
+
+    function clamp(value) {
+      return Math.max(0, Math.min(100, value));
+    }
+
+    function applyEffects(effects = {}) {
+      state.energy = clamp(state.energy + (effects.energy || 0));
+      state.knowledge = clamp(state.knowledge + (effects.knowledge || 0));
+      state.social = clamp(state.social + (effects.social || 0));
+      state.risk += effects.risk || 0;
+    }
+
+    function endingText() {
+      const score = state.energy * 0.25 + state.knowledge * 0.45 + state.social * 0.3 - state.risk * 8;
+
+      if (score >= 72 && state.knowledge >= 65) {
+        return "优秀结局：你拿下了汇报，还把实验异常分析得很有工程味。今天的你，像一条调参成功的生产线。";
+      }
+
+      if (state.social >= 60) {
+        return "团队结局：技术不一定每一步都完美，但你把小组拧成了一股绳。老师记住了你们的协作。";
+      }
+
+      if (state.energy <= 25) {
+        return "燃尽结局：任务完成了，人也快变成低电量模式。你决定明天第一件事是补觉。";
+      }
+
+      if (state.risk > 0 && state.knowledge < 55) {
+        return "惊险结局：大胆调参留下了一点悬念，但你们诚实解释了误差来源，勉强守住局面。";
+      }
+
+      return "稳健结局：普通但扎实的一天。你学到东西，完成汇报，也没有错过晚饭。";
+    }
+
+    function render() {
+      const scene = scenes[state.scene];
+      els.chapter.textContent = scene.chapter;
+      els.title.textContent = scene.title;
+      els.story.textContent = scene.text;
+      els.sceneArt.style.setProperty("--scene", scene.scene);
+      els.timeStat.textContent = scene.time;
+      els.energyStat.textContent = state.energy;
+      els.knowledgeStat.textContent = state.knowledge;
+      els.socialStat.textContent = state.social;
+      els.choices.innerHTML = "";
+
+      if (state.scene === "ending") {
+        els.ending.hidden = false;
+        els.ending.textContent = endingText();
+        const replay = document.createElement("button");
+        replay.className = "choice";
+        replay.type = "button";
+        replay.innerHTML = "再过一天<small>试试不同路线，看看能不能打出更强结局。</small>";
+        replay.addEventListener("click", resetGame);
+        els.choices.appendChild(replay);
+      } else {
+        els.ending.hidden = true;
+        scene.choices.forEach((choice) => {
+          const button = document.createElement("button");
+          button.className = "choice";
+          button.type = "button";
+          button.innerHTML = `${choice.text}<small>${choice.detail}</small>`;
+          button.addEventListener("click", () => choose(choice));
+          els.choices.appendChild(button);
+        });
+      }
+
+      els.logList.innerHTML = "";
+      state.log.slice(-5).forEach((item) => {
+        const li = document.createElement("li");
+        li.textContent = item;
+        els.logList.appendChild(li);
+      });
+    }
+
+    function choose(choice) {
+      applyEffects(choice.effects);
+      state.log.push(choice.log);
+      state.scene = choice.next;
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function resetGame() {
+      state.scene = "dorm";
+      state.energy = 80;
+      state.knowledge = 20;
+      state.social = 15;
+      state.risk = 0;
+      state.log = [];
+      render();
+    }
+
+    els.resetBtn.addEventListener("click", resetGame);
+    render();
+  </script>
+</body>
+</html>
